@@ -1,4 +1,3 @@
-
 from typing import Dict
 from typing import List
 from typing import NewType
@@ -18,7 +17,9 @@ from umlshapes.links.UmlInheritance import UmlInheritance
 
 from umlshapes.sd.UmlSDCombinedFragment import UmlSDCombinedFragment
 from umlshapes.sd.UmlSDInstance import UmlSDInstance
+from umlshapes.sd.UmlSDExecution import UmlSDExecution
 from umlshapes.sd.UmlSDMessage import UmlSDMessage
+from umlshapes.sd.UmlSDMessage import UmlSDMessages
 
 from umlshapes.shapes.UmlActor import UmlActor
 from umlshapes.shapes.UmlClass import UmlClass
@@ -53,3 +54,23 @@ UmlLinks  = NewType('UmlLinks',  List[UmlLinkGenre])
 
 def umlShapesFactory() -> UmlShapes:
     return UmlShapes([])
+
+UmlSDInstances         = NewType('UmlSDInstances',         List[UmlSDInstance])
+UmlSDExecutions        = NewType('UmlSDExecutions',        List[UmlSDExecution])
+UmlSDCombinedFragments = NewType('UmlSDCombinedFragments', List[UmlSDCombinedFragment])
+
+
+def umlSDInstancesFactory() -> UmlSDInstances:
+    return UmlSDInstances([])
+
+
+def umlSDMessagesFactory() -> UmlSDMessages:
+    return UmlSDMessages([])
+
+
+def umlSDExecutionsFactory() -> UmlSDExecutions:
+    return UmlSDExecutions([])
+
+
+def umlSDCombinedFragmentsFactory() -> UmlSDCombinedFragments:
+    return UmlSDCombinedFragments([])
