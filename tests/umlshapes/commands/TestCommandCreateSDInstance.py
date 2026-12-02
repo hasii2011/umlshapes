@@ -1,4 +1,6 @@
+
 from typing import cast
+
 from unittest import TestSuite
 from unittest import defaultTestLoader
 from unittest import main as unitTestMain
@@ -9,16 +11,22 @@ from wx.lib.ogl import OGLInitialize
 
 from umlshapes.commands.CommandCreateSDInstance import CommandCreateSDInstance
 from umlshapes.commands.CommandCreateSDInstance import DEFAULT_INSTANCE_PREFIX
+
 from umlshapes.frames.SequenceDiagramFrame import SequenceDiagramFrame
+
 from umlshapes.preferences.UmlPreferences import UmlPreferences
-from umlshapes.pubsubengine.IUmlPubSubEngine import IUmlPubSubEngine
+
 from umlshapes.pubsubengine.UmlPubSubEngine import UmlPubSubEngine
+from umlshapes.pubsubengine.IUmlPubSubEngine import IUmlPubSubEngine
+
+
 from umlshapes.sd.UmlSDInstance import UmlSDInstance
-from umlshapes.sd.eventhandlers.UmlSdInstanceEventHandler import UmlSdInstanceEventHandler
 from umlshapes.types.UmlPosition import UmlPosition
 
-INSTANCE_X_POSITION: int = 200
-INSTANCE_Y_POSITION: int = 120
+from umlshapes.sd.eventhandlers.UmlSdInstanceEventHandler import UmlSdInstanceEventHandler
+
+INSTANCE_X_POSITION:  int = 200
+INSTANCE_Y_POSITION:  int = 120
 CUSTOM_INSTANCE_NAME: str = 'OrderService'
 
 

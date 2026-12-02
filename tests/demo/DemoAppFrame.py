@@ -41,35 +41,28 @@ from wx.lib.sized_controls import SizedPanel
 from codeallybasic.Dimensions import Dimensions
 from codeallybasic.Position import Position
 
-from umlmodel.Interface import Interface
 from umlmodel.Interface import Interfaces
-from umlmodel.ModelTypes import ClassName
 from umlmodel.SDInstance import SDInstance
+
+from umlshapes.commands.CommandCreateLollipopInterface import CommandCreateLollipopInterface
+from umlshapes.commands.LollipopCreationInfo import LollipopCreationInfo
 
 from umlshapes.preferences.Defaults import FRAME_HEIGHT
 from umlshapes.preferences.Defaults import FRAME_WIDTH
 
 from umlshapes.preferences.UmlPreferences import UmlPreferences
 
-from umlshapes.utils.ShapeRelationshipUtils import ShapeRelationshipUtils
 from umlshapes.ShapeTypes import UmlShapeGenre
-from umlshapes.UmlDiagram import UmlDiagram
-
-from umlshapes.dialogs.DlgEditInterface import DlgEditInterface
 
 from umlshapes.frames.SequenceDiagramFrame import SequenceDiagramFrame
 from umlshapes.frames.UseCaseDiagramFrame import UseCaseDiagramFrame
 
 from umlshapes.pubsubengine.UmlMessageType import UmlMessageType
 from umlshapes.pubsubengine.UmlPubSubEngine import UmlPubSubEngine
-from umlshapes.pubsubengine.IUmlPubSubEngine import IUmlPubSubEngine
 
 from umlshapes.frames.UmlFrame import UmlFrame
 from umlshapes.frames.DiagramFrame import FrameId
 from umlshapes.frames.ClassDiagramFrame import ClassDiagramFrame
-
-from umlshapes.links.UmlLollipopInterface import UmlLollipopInterface
-from umlshapes.links.eventhandlers.UmlLollipopInterfaceEventHandler import UmlLollipopInterfaceEventHandler
 
 from umlshapes.sd.SDMessageCreationHandler import SDMessageCreationHandler
 
@@ -82,7 +75,6 @@ from umlshapes.shapes.UmlClass import UmlClass
 from umlshapes.sd.UmlSDInstance import UmlSDInstance
 from umlshapes.sd.eventhandlers.UmlSdInstanceEventHandler import UmlSdInstanceEventHandler
 
-from umlshapes.types.Common import AttachmentSide
 from umlshapes.types.UmlPosition import UmlPosition
 
 from tests.demo.DemoCommon import Identifiers
@@ -157,8 +149,6 @@ class DemoAppFrame(SizedFrame):
         )
 
         self._preferences:  UmlPreferences = UmlPreferences()
-
-        self._interfaceCount: int = 0
 
         self._subscribeFrameToRelevantFrameTopics(frameId=self._diagramFrame1.id)
         self._subscribeFrameToRelevantFrameTopics(frameId=self._sequenceDiagramFrame.id)
@@ -536,74 +526,26 @@ class DemoAppFrame(SizedFrame):
 
     def _createLollipopInterfaceListener(self, requestingFrame: ClassDiagramFrame, requestingUmlClass: UmlClass, interfaces: Interfaces, perimeterPoint: UmlPosition):
         """
-        In an application this code belongs in a Command
+        Submits CommandCreateLollipopInterface to the requesting frame's command processor.
 
         Args:
-            requestingFrame:        Treat this as an opaque object
-            requestingUmlClass:
-            interfaces:
-            perimeterPoint:
+            requestingFrame:    The active class diagram frame.
+            requestingUmlClass: The requesting UmlClass.
+            interfaces:         The interfaces collection on the diagram.
+            perimeterPoint:     The clicked point on the class perimeter.
         """
-
-        interfaceName: str = f'{self._preferences.defaultNameInterface}{self._interfaceCount}'
-        self._interfaceCount += 1
-
-        interface: Interface = Interface(interfaceName)
-        interface.addImplementor(ClassName(requestingUmlClass.modelClass.name))
-
-        umlLollipopInterface: UmlLollipopInterface = UmlLollipopInterface(interface=interface)
-        umlLollipopInterface.attachedTo            = requestingUmlClass
-
-        attachmentSide: AttachmentSide      = ShapeRelationshipUtils.attachmentSide(x=perimeterPoint.x, y=perimeterPoint.y, rectangle=requestingUmlClass.rectangle)
-        umlLollipopInterface.attachmentSide = attachmentSide
-        umlLollipopInterface.lineCentum     = ShapeRelationshipUtils.computeLineCentum(attachmentSide=attachmentSide, umlPosition=perimeterPoint, rectangle=requestingUmlClass.rectangle)
-
-        self.logger.debug(f'{umlLollipopInterface.attachmentSide=} {umlLollipopInterface.lineCentum=}')
-
-        umlLollipopInterface.umlFrame = requestingFrame
-        diagram: UmlDiagram = requestingFrame.umlDiagram    # And then I break the opaqueness
-
-        diagram.AddShape(umlLollipopInterface)
-        umlLollipopInterface.Show(show=True)
-        self.logger.info(f'UmlInterface added: {umlLollipopInterface}')
-
-        UmlLollipopInterfaceEventHandler(lollipopInterface=umlLollipopInterface)
-
-        pubsubEngine: IUmlPubSubEngine  = requestingFrame.umlPubSubEngine
-
-        # Update with our generated one
-        interfaces.append(interface)
-        with DlgEditInterface(parent=requestingFrame, lollipopInterface=umlLollipopInterface, umlPubSubEngine=pubsubEngine, interfaces=interfaces) as dlg:
-            if dlg.ShowModal() == ID_OK:
-                requestingFrame.refresh()
-            else:
-                self._cancelLollipopCreation(
-                    requestingFrame=requestingFrame,
-                    umlLollipopInterface=umlLollipopInterface,
-                    interface=interface,
-                    interfaces=interfaces
-                )
-
-    def _cancelLollipopCreation(self,
-                                requestingFrame: ClassDiagramFrame,
-                                umlLollipopInterface: UmlLollipopInterface,
-                                interface: Interface,
-                                interfaces: Interfaces):
-        """
-        Removes the candidate lollipop shape and associated interface when creation is cancelled.
-
-        Args:
-            requestingFrame:      The active class diagram frame.
-            umlLollipopInterface: The candidate lollipop shape to remove.
-            interface:            The generated interface model object to remove.
-            interfaces:           The interfaces collection to clean up.
-        """
-        diagram: UmlDiagram = requestingFrame.umlDiagram
-        diagram.RemoveShape(umlLollipopInterface)
-        if interface in interfaces:
-            interfaces.remove(interface)
-
-        requestingFrame.refresh()
+        creationInfo: LollipopCreationInfo = LollipopCreationInfo(
+            requestingFrame=requestingFrame,
+            requestingUmlClass=requestingUmlClass,
+            interfaces=interfaces,
+            perimeterPoint=perimeterPoint
+        )
+        command: CommandCreateLollipopInterface = CommandCreateLollipopInterface(
+            umlPubSubEngine=requestingFrame.umlPubSubEngine,
+            creationInfo=creationInfo
+        )
+        submitStatus: bool = requestingFrame.commandProcessor.Submit(command=command, storeIt=True)
+        self.logger.debug(f'Create lollipop command submission status: {submitStatus}')
 
     def _updateApplicationStatusListener(self, message: str):
         self.SetStatusText(text=message)
