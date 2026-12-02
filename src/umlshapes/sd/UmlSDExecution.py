@@ -1,5 +1,4 @@
 
-from typing import cast
 from typing import Optional
 from typing import TYPE_CHECKING
 
@@ -27,12 +26,8 @@ from umlshapes.shapes.UmlControlPoint import UmlControlPoint
 
 if TYPE_CHECKING:
     from wx.lib.ogl import ControlPoint
-    from umlshapes.frames.UmlFrame import UmlFrame
+    from umlshapes.frames.SequenceDiagramFrame import SequenceDiagramFrame
     from umlshapes.sd.UmlSDLifeLine import UmlSDLifeLine
-
-DEFAULT_EXECUTION_WIDTH: int = 14
-DEFAULT_MIN_SPAN_HEIGHT: int = 40
-HIT_TEST_TOLERANCE:      int = 4
 
 EXECUTION_TOP_HANDLE_INDEX:    int = 0
 EXECUTION_BOTTOM_HANDLE_INDEX: int = 1
@@ -83,14 +78,14 @@ class UmlSDExecution(ControlPointMixin, IdentifierMixin, RectangleShape, TopLeft
         RectangleShape.__init__(self, w=width, h=height)
         TopLeftMixin.__init__(self, umlShape=self, width=width, height=height)
 
-        self.SetCanvas(lifeLine.GetCanvas())
+        self.umlFrame = lifeLine.umlFrame
         self.SetBrush(ResourceUtils.backGroundBrush())
         self.SetPen(ResourceUtils.blackSolidPen())
         self.SetCentreResize(False)
 
         self.recomputeGeometry()
 
-        umlFrame: Optional['UmlFrame'] = cast(Optional['UmlFrame'], lifeLine.GetCanvas())
+        umlFrame: Optional['SequenceDiagramFrame'] = lifeLine.umlFrame
         if umlFrame is not None:
             from umlshapes.sd.eventhandlers.UmlSDExecutionEventHandler import UmlSDExecutionEventHandler
 
@@ -100,6 +95,34 @@ class UmlSDExecution(ControlPointMixin, IdentifierMixin, RectangleShape, TopLeft
             )
             eventHandler.umlPubSubEngine = umlFrame.umlPubSubEngine
             self.SetEventHandler(eventHandler)
+
+    @property
+    def umlFrame(self) -> 'SequenceDiagramFrame':
+        return self.GetCanvas()
+
+    @umlFrame.setter
+    def umlFrame(self, frame: 'SequenceDiagramFrame'):
+        self.SetCanvas(frame)
+
+    @property
+    def selected(self) -> bool:
+        """
+        Syntactic sugar around Selected().
+
+        Returns:
+            True if this execution bar is currently selected.
+        """
+        return self.Selected()
+
+    @selected.setter
+    def selected(self, select: bool):
+        """
+        Syntactic sugar around Select().
+
+        Args:
+            select: True to select the execution bar.
+        """
+        self.Select(select=select)
 
     @property
     def lifeLine(self) -> 'UmlSDLifeLine':
@@ -198,15 +221,13 @@ class UmlSDExecution(ControlPointMixin, IdentifierMixin, RectangleShape, TopLeft
         """
         Create top and bottom vertical sizing handles for adjusting execution duration.
         """
-        from umlshapes.frames.UmlFrame import UmlFrame
-
         self._controlPoints = []
 
         halfHeight: float = self.GetHeight() / 2.0
         centerX: float = self.GetX()
         centerY: float = self.GetY()
 
-        umlFrame: 'UmlFrame' = cast('UmlFrame', self.GetCanvas())
+        umlFrame: 'SequenceDiagramFrame' = self.umlFrame
         umlControlPointSize: int = self._preferences.controlPointSize
 
         topControlPoint: UmlControlPoint = UmlControlPoint(
@@ -253,13 +274,13 @@ class UmlSDExecution(ControlPointMixin, IdentifierMixin, RectangleShape, TopLeft
             centerX: float = self.GetX()
             centerY: float = self.GetY()
 
-            topControlPoint: UmlControlPoint = cast(UmlControlPoint, self._controlPoints[EXECUTION_TOP_HANDLE_INDEX])
+            topControlPoint: UmlControlPoint = self._controlPoints[EXECUTION_TOP_HANDLE_INDEX]
             topControlPoint.xOffset = 0.0
             topControlPoint.yOffset = -halfHeight
             topControlPoint.SetX(centerX)
             topControlPoint.SetY(centerY - halfHeight)
 
-            bottomControlPoint: UmlControlPoint = cast(UmlControlPoint, self._controlPoints[EXECUTION_BOTTOM_HANDLE_INDEX])
+            bottomControlPoint: UmlControlPoint = self._controlPoints[EXECUTION_BOTTOM_HANDLE_INDEX]
             bottomControlPoint.xOffset = 0.0
             bottomControlPoint.yOffset = halfHeight
             bottomControlPoint.SetX(centerX)
@@ -269,7 +290,7 @@ class UmlSDExecution(ControlPointMixin, IdentifierMixin, RectangleShape, TopLeft
         """
         Hit test providing exact execution box coverage with comfortable padding.
         """
-        halfWidth: float = (self.GetWidth() / 2.0) + HIT_TEST_TOLERANCE
+        halfWidth: float = (self.GetWidth() / 2.0) + self._preferences.executionHitTestTolerance
         halfHeight: float = self.GetHeight() / 2.0
 
         left: float = self.GetX() - halfWidth

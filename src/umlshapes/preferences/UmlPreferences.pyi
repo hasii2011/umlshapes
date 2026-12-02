@@ -73,6 +73,7 @@ class UmlPreferences:
     executionWidth: int
     autoGenerateExecutions: bool
     executionShiftDelta: int
+    executionHitTestTolerance: int
     fragmentHeaderWidth: int
     fragmentHeaderHeight: int
     fragmentPadding: int

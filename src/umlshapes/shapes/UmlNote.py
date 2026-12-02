@@ -5,13 +5,13 @@ from typing import TYPE_CHECKING
 from logging import Logger
 from logging import getLogger
 
-from wx import Brush
-from wx import Colour
-from wx import MemoryDC
-
 from wx.lib.ogl import FORMAT_CENTRE_HORIZ
 from wx.lib.ogl import FORMAT_CENTRE_VERT
 from wx.lib.ogl import RectangleShape
+
+from wx import Brush
+from wx import Colour
+from wx import MemoryDC
 
 from umlmodel.Note import Note
 

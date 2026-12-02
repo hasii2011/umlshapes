@@ -374,7 +374,13 @@ class UmlFrameOperationsListener:
 
         from wx.lib.ogl import Shape
 
+        from umlshapes.commands.DeleteSDCombinedFragmentCommand import DeleteSDCombinedFragmentCommand
+        from umlshapes.commands.DeleteSDExecutionCommand import DeleteSDExecutionCommand
+        from umlshapes.commands.DeleteSDInstanceCommand import DeleteSDInstanceCommand
         from umlshapes.commands.DeleteSDMessageCommand import DeleteSDMessageCommand
+        from umlshapes.sd.UmlSDCombinedFragment import UmlSDCombinedFragment
+        from umlshapes.sd.UmlSDExecution import UmlSDExecution
+        from umlshapes.sd.UmlSDInstance import UmlSDInstance
         from umlshapes.sd.UmlSDMessage import UmlSDMessage
         from umlshapes.sd.UmlSDMessageLabel import UmlSDMessageLabel
 
@@ -400,6 +406,27 @@ class UmlFrameOperationsListener:
                         umlPubSubEngine=self._umlPubSubEngine
                     )
                     self._umlFrame.commandProcessor.Submit(deleteSDMessageCommand)
+            elif isinstance(shape, UmlSDInstance):
+                deleteSDInstanceCommand: DeleteSDInstanceCommand = DeleteSDInstanceCommand(
+                    partialName='Delete-',
+                    umlSDInstance=shape,
+                    umlPubSubEngine=self._umlPubSubEngine
+                )
+                self._umlFrame.commandProcessor.Submit(deleteSDInstanceCommand)
+            elif isinstance(shape, UmlSDCombinedFragment):
+                deleteSDCombinedFragmentCommand: DeleteSDCombinedFragmentCommand = DeleteSDCombinedFragmentCommand(
+                    partialName='Delete-',
+                    umlSDCombinedFragment=shape,
+                    umlPubSubEngine=self._umlPubSubEngine
+                )
+                self._umlFrame.commandProcessor.Submit(deleteSDCombinedFragmentCommand)
+            elif isinstance(shape, UmlSDExecution):
+                deleteSDExecutionCommand: DeleteSDExecutionCommand = DeleteSDExecutionCommand(
+                    partialName='Delete-',
+                    umlSDExecution=shape,
+                    umlPubSubEngine=self._umlPubSubEngine
+                )
+                self._umlFrame.commandProcessor.Submit(deleteSDExecutionCommand)
             else:
                 assert False, f'Now do I delete this: shape={type(shape).__name__}'
         self._umlFrame.frameModified = True

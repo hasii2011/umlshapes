@@ -24,6 +24,7 @@ from umlshapes.preferences.Defaults import DEFAULT_AUTO_FIT_INSTANCE_WIDTH
 from umlshapes.preferences.Defaults import DEFAULT_RE_FIT_EXISTING_INSTANCES
 from umlshapes.preferences.Defaults import DEFAULT_REFLEXIVE_MESSAGE_WIDTH
 from umlshapes.preferences.Defaults import DEFAULT_TEXT_BACKGROUND_COLOR
+from umlshapes.preferences.Defaults import DEFAULT_EXECUTION_HIT_TEST_TOLERANCE
 from umlshapes.preferences.Defaults import DEFAULT_EXECUTION_SHIFT_DELTA
 from umlshapes.preferences.Defaults import DEFAULT_EXECUTION_WIDTH
 from umlshapes.preferences.Defaults import DEFAULT_AUTO_GENERATE_EXECUTIONS
@@ -134,24 +135,25 @@ NAME_PREFERENCES: ValueDescriptions = ValueDescriptions(
 )
 SEQUENCE_DIAGRAM_PREFERENCES: ValueDescriptions = ValueDescriptions(
     {
-        KeyName('instanceDimensions'):               ValueDescription(defaultValue=DEFAULT_SD_INSTANCE_DIMENSIONS, deserializer=UmlDimensions.deSerialize),
-        KeyName('instanceYPosition'):                ValueDescription(defaultValue=DEFAULT_INSTANCE_Y,             deserializer=SecureConversions.secureInteger),
-        KeyName('instanceNameRelativeHeight'):       ValueDescription(defaultValue=DEFAULT_NAME_RELATIVE_HEIGHT,   deserializer=SecureConversions.secureFloat),
-        KeyName('autoFitInstanceWidth'):             ValueDescription(defaultValue=str(DEFAULT_AUTO_FIT_INSTANCE_WIDTH), deserializer=SecureConversions.secureBoolean),
-        KeyName('reFitExistingInstances'):           ValueDescription(defaultValue=str(DEFAULT_RE_FIT_EXISTING_INSTANCES), deserializer=SecureConversions.secureBoolean),
-        KeyName('initialLifeLineLength'):            ValueDescription(defaultValue=DEFAULT_LIFE_LINE_LENGTH, deserializer=SecureConversions.secureInteger),
-        KeyName('messageArrowHeadSize'):             ValueDescription(defaultValue='10.0', deserializer=SecureConversions.secureFloat),
-        KeyName('messageLabelPlacement'):            ValueDescription(defaultValue=DEFAULT_MESSAGE_LABEL_PLACEMENT, enumUseValue=True, deserializer=SDMessageLabelPlacement),
-        KeyName('autoGrowLifeLines'):                ValueDescription(defaultValue=str(DEFAULT_AUTO_GROW_LIFELINES),     deserializer=SecureConversions.secureBoolean),
-        KeyName('uniformLifeLineLength'):            ValueDescription(defaultValue=str(DEFAULT_UNIFORM_LIFELINE_LENGTH), deserializer=SecureConversions.secureBoolean),
-        KeyName('timeStepHeight'):                   ValueDescription(defaultValue=str(DEFAULT_TIME_STEP_HEIGHT),        deserializer=SecureConversions.secureInteger),
-        KeyName('reflexiveMessageWidth'):            ValueDescription(defaultValue=str(DEFAULT_REFLEXIVE_MESSAGE_WIDTH), deserializer=SecureConversions.secureInteger),
-        KeyName('executionWidth'):                  ValueDescription(defaultValue=str(DEFAULT_EXECUTION_WIDTH),        deserializer=SecureConversions.secureInteger),
-        KeyName('autoGenerateExecutions'):          ValueDescription(defaultValue=str(DEFAULT_AUTO_GENERATE_EXECUTIONS), deserializer=SecureConversions.secureBoolean),
-        KeyName('executionShiftDelta'):             ValueDescription(defaultValue=str(DEFAULT_EXECUTION_SHIFT_DELTA),  deserializer=SecureConversions.secureInteger),
-        KeyName('fragmentHeaderWidth'):             ValueDescription(defaultValue=str(DEFAULT_FRAGMENT_HEADER_WIDTH),   deserializer=SecureConversions.secureInteger),
-        KeyName('fragmentHeaderHeight'):            ValueDescription(defaultValue=str(DEFAULT_FRAGMENT_HEADER_HEIGHT),  deserializer=SecureConversions.secureInteger),
-        KeyName('fragmentPadding'):                 ValueDescription(defaultValue=str(DEFAULT_FRAGMENT_PADDING),        deserializer=SecureConversions.secureInteger),
+        KeyName('instanceDimensions'):         ValueDescription(defaultValue=DEFAULT_SD_INSTANCE_DIMENSIONS, deserializer=UmlDimensions.deSerialize),
+        KeyName('instanceYPosition'):          ValueDescription(defaultValue=DEFAULT_INSTANCE_Y,             deserializer=SecureConversions.secureInteger),
+        KeyName('instanceNameRelativeHeight'): ValueDescription(defaultValue=DEFAULT_NAME_RELATIVE_HEIGHT,   deserializer=SecureConversions.secureFloat),
+        KeyName('autoFitInstanceWidth'):       ValueDescription(defaultValue=str(DEFAULT_AUTO_FIT_INSTANCE_WIDTH),   deserializer=SecureConversions.secureBoolean),
+        KeyName('reFitExistingInstances'):     ValueDescription(defaultValue=str(DEFAULT_RE_FIT_EXISTING_INSTANCES), deserializer=SecureConversions.secureBoolean),
+        KeyName('initialLifeLineLength'):      ValueDescription(defaultValue=DEFAULT_LIFE_LINE_LENGTH, deserializer=SecureConversions.secureInteger),
+        KeyName('messageArrowHeadSize'):       ValueDescription(defaultValue='10.0',                   deserializer=SecureConversions.secureFloat),
+        KeyName('messageLabelPlacement'):      ValueDescription(defaultValue=DEFAULT_MESSAGE_LABEL_PLACEMENT, enumUseValue=True, deserializer=SDMessageLabelPlacement),
+        KeyName('autoGrowLifeLines'):          ValueDescription(defaultValue=str(DEFAULT_AUTO_GROW_LIFELINES),      deserializer=SecureConversions.secureBoolean),
+        KeyName('uniformLifeLineLength'):      ValueDescription(defaultValue=str(DEFAULT_UNIFORM_LIFELINE_LENGTH),  deserializer=SecureConversions.secureBoolean),
+        KeyName('timeStepHeight'):             ValueDescription(defaultValue=str(DEFAULT_TIME_STEP_HEIGHT),         deserializer=SecureConversions.secureInteger),
+        KeyName('reflexiveMessageWidth'):      ValueDescription(defaultValue=str(DEFAULT_REFLEXIVE_MESSAGE_WIDTH),  deserializer=SecureConversions.secureInteger),
+        KeyName('executionWidth'):             ValueDescription(defaultValue=str(DEFAULT_EXECUTION_WIDTH),              deserializer=SecureConversions.secureInteger),
+        KeyName('autoGenerateExecutions'):     ValueDescription(defaultValue=str(DEFAULT_AUTO_GENERATE_EXECUTIONS),     deserializer=SecureConversions.secureBoolean),
+        KeyName('executionShiftDelta'):        ValueDescription(defaultValue=str(DEFAULT_EXECUTION_SHIFT_DELTA),        deserializer=SecureConversions.secureInteger),
+        KeyName('executionHitTestTolerance'):  ValueDescription(defaultValue=str(DEFAULT_EXECUTION_HIT_TEST_TOLERANCE), deserializer=SecureConversions.secureInteger),
+        KeyName('fragmentHeaderWidth'):        ValueDescription(defaultValue=str(DEFAULT_FRAGMENT_HEADER_WIDTH),    deserializer=SecureConversions.secureInteger),
+        KeyName('fragmentHeaderHeight'):       ValueDescription(defaultValue=str(DEFAULT_FRAGMENT_HEADER_HEIGHT),   deserializer=SecureConversions.secureInteger),
+        KeyName('fragmentPadding'):            ValueDescription(defaultValue=str(DEFAULT_FRAGMENT_PADDING),         deserializer=SecureConversions.secureInteger),
     }
 )
 ASSOCIATION_PREFERENCES: ValueDescriptions = ValueDescriptions(
