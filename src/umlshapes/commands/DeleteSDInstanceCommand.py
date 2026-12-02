@@ -5,11 +5,8 @@ from typing import TYPE_CHECKING
 from logging import Logger
 from logging import getLogger
 
-from datetime import datetime
-
-from wx import Command
-
 from umlshapes.UmlDiagram import UmlDiagram
+from umlshapes.commands.BaseSDCommand import BaseSDCommand
 from umlshapes.commands.DeleteSDMessageCommand import DeleteSDMessageCommand
 from umlshapes.pubsubengine.IUmlPubSubEngine import IUmlPubSubEngine
 from umlshapes.sd.UmlSDExecution import UmlSDExecution
@@ -21,7 +18,7 @@ if TYPE_CHECKING:
     from umlshapes.frames.UmlFrame import UmlFrame
 
 
-class DeleteSDInstanceCommand(Command):
+class DeleteSDInstanceCommand(BaseSDCommand):
     """
     Command to delete and restore an UmlSDInstance along with any connected
     UmlSDExecution and UmlSDMessage shapes in a sequence diagram.
@@ -41,19 +38,7 @@ class DeleteSDInstanceCommand(Command):
             partialName=partialName
         )
 
-        self._name: str = f'{partialName}{self.timeStamp}'
-        super().__init__(canUndo=True, name=self._name)
-
-    @property
-    def timeStamp(self) -> int:
-        dt: datetime = datetime.now()
-        return dt.microsecond
-
-    def GetName(self) -> str:
-        return self._name
-
-    def CanUndo(self) -> bool:
-        return True
+        super().__init__(commandName=f'{partialName}{self.timeStamp}')
 
     def Do(self) -> bool:
         """

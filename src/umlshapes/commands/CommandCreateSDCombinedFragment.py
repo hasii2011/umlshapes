@@ -1,13 +1,15 @@
-from datetime import datetime
-from logging import Logger
-from logging import getLogger
+
 from typing import List
 from typing import Optional
 
-from wx import Command
-from wx import ID_OK
+from logging import Logger
+from logging import getLogger
+
 from wx.lib.ogl import Shape
 
+from wx import ID_OK
+
+from umlshapes.commands.BaseSDCommand import BaseSDCommand
 from umlshapes.dialogs.DlgEditCombinedFragment import DlgEditCombinedFragment
 from umlshapes.frames.SequenceDiagramFrame import SequenceDiagramFrame
 from umlshapes.sd.SDFragmentOperator import SDFragmentOperator
@@ -27,7 +29,7 @@ DEFAULT_CONDITION_GUARD: str = 'condition'
 DEFAULT_ELSE_GUARD:      str = 'else'
 
 
-class CommandCreateSDCombinedFragment(Command):
+class CommandCreateSDCombinedFragment(BaseSDCommand):
     """
     Command to create, configure via DlgEditCombinedFragment, and place an
     UmlSDCombinedFragment on a SequenceDiagramFrame. Supports Undo and Redo.
@@ -47,7 +49,7 @@ class CommandCreateSDCombinedFragment(Command):
         """
         self._uniqueId: int = self.timeStamp
         name: str = f'Create SDCombinedFragment-{operator.value}-{self._uniqueId}'
-        super().__init__(canUndo=True, name=name)
+        super().__init__(commandName=name)
 
         self.logger: Logger = getLogger(__name__)
 
@@ -57,11 +59,6 @@ class CommandCreateSDCombinedFragment(Command):
         self._operands:        SDInteractionOperands           = self._buildDefaultOperands(operator=operator)
         self._dialogConfirmed: bool                            = False
         self._fragment:        Optional[UmlSDCombinedFragment] = None
-
-    @property
-    def timeStamp(self) -> int:
-        dt: datetime = datetime.now()
-        return dt.microsecond
 
     @property
     def fragment(self) -> Optional[UmlSDCombinedFragment]:

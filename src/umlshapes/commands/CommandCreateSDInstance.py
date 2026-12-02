@@ -1,13 +1,12 @@
+
 from logging import Logger
 from logging import getLogger
 
-from datetime import datetime
-
-from wx import Command
 from wx import ClientDC
 
 from umlmodel.SDInstance import SDInstance
 
+from umlshapes.commands.BaseSDCommand import BaseSDCommand
 from umlshapes.frames.SequenceDiagramFrame import SequenceDiagramFrame
 from umlshapes.preferences.UmlPreferences import UmlPreferences
 from umlshapes.pubsubengine.IUmlPubSubEngine import IUmlPubSubEngine
@@ -18,7 +17,7 @@ from umlshapes.types.UmlPosition import UmlPosition
 DEFAULT_INSTANCE_PREFIX: str = 'Instance'
 
 
-class CommandCreateSDInstance(Command):
+class CommandCreateSDInstance(BaseSDCommand):
     """
     Command to create and place an UmlSDInstance on a SequenceDiagramFrame.
     Supports Undo and Redo.
@@ -40,7 +39,7 @@ class CommandCreateSDInstance(Command):
         """
         CommandCreateSDInstance.instanceCount += 1
         name: str = f'Create SDInstance-{CommandCreateSDInstance.instanceCount}'
-        super().__init__(canUndo=True, name=name)
+        super().__init__(commandName=name)
 
         self.logger: Logger = getLogger(__name__)
 
@@ -55,11 +54,6 @@ class CommandCreateSDInstance(Command):
             self._instanceName = instanceName
 
         self._umlSDInstance: UmlSDInstance | None = None
-
-    @property
-    def timeStamp(self) -> int:
-        dt: datetime = datetime.now()
-        return dt.microsecond
 
     @property
     def umlSDInstance(self) -> UmlSDInstance | None:

@@ -5,14 +5,10 @@ from typing import TYPE_CHECKING
 from logging import Logger
 from logging import getLogger
 
-from datetime import datetime
-
 from wx.lib.ogl import Shape
 
-from wx import Command
-
-
 from umlshapes.UmlDiagram import UmlDiagram
+from umlshapes.commands.BaseSDCommand import BaseSDCommand
 from umlshapes.pubsubengine.IUmlPubSubEngine import IUmlPubSubEngine
 from umlshapes.sd.UmlSDCombinedFragment import UmlSDCombinedFragment
 
@@ -20,7 +16,7 @@ if TYPE_CHECKING:
     from umlshapes.frames.UmlFrame import UmlFrame
 
 
-class DeleteSDCombinedFragmentCommand(Command):
+class DeleteSDCombinedFragmentCommand(BaseSDCommand):
     """
     Command to delete and restore an UmlSDCombinedFragment in a sequence diagram.
     """
@@ -32,19 +28,7 @@ class DeleteSDCombinedFragmentCommand(Command):
         self._umlPubSubEngine:       IUmlPubSubEngine      = umlPubSubEngine
         self._umlFrame:              'UmlFrame'            = umlSDCombinedFragment.umlFrame
 
-        self._name: str = f'{partialName}{self.timeStamp}'
-        super().__init__(canUndo=True, name=self._name)
-
-    @property
-    def timeStamp(self) -> int:
-        dt: datetime = datetime.now()
-        return dt.microsecond
-
-    def GetName(self) -> str:
-        return self._name
-
-    def CanUndo(self) -> bool:
-        return True
+        super().__init__(commandName=f'{partialName}{self.timeStamp}')
 
     def Do(self) -> bool:
         """

@@ -1,23 +1,23 @@
-from datetime import datetime
-from logging import Logger
-from logging import getLogger
-from typing import Optional
+
 from typing import cast
+from typing import Optional
 from typing import TYPE_CHECKING
 
-from wx import Command
+from logging import Logger
+from logging import getLogger
 
+from umlshapes.UmlDiagram import UmlDiagram
+from umlshapes.commands.BaseSDCommand import BaseSDCommand
 from umlshapes.pubsubengine.IUmlPubSubEngine import IUmlPubSubEngine
 from umlshapes.sd.UmlSDMessage import UmlSDMessage
 from umlshapes.sd.UmlSDMessageLabel import UmlSDMessageLabel
-from umlshapes.UmlDiagram import UmlDiagram
 
 if TYPE_CHECKING:
     from umlshapes.frames.UmlFrame import UmlFrame
     from umlshapes.sd.UmlSDLifeLine import UmlSDLifeLine
 
 
-class DeleteSDMessageCommand(Command):
+class DeleteSDMessageCommand(BaseSDCommand):
     """
     Command to delete and restore an UmlSDMessage in a sequence diagram.
     """
@@ -33,20 +33,7 @@ class DeleteSDMessageCommand(Command):
         self._fromLifeLine: Optional['UmlSDLifeLine'] = cast(Optional['UmlSDLifeLine'], umlSDMessage.GetFrom())
         self._toLifeLine:   Optional['UmlSDLifeLine'] = cast(Optional['UmlSDLifeLine'], umlSDMessage.GetTo())
 
-        self._name: str = f'{partialName}-{self.timeStamp}'
-
-        super().__init__(canUndo=True, name=self._name)
-
-    @property
-    def timeStamp(self) -> int:
-        dt: datetime = datetime.now()
-        return dt.microsecond
-
-    def GetName(self) -> str:
-        return self._name
-
-    def CanUndo(self) -> bool:
-        return True
+        super().__init__(commandName=f'{partialName}-{self.timeStamp}')
 
     def Do(self) -> bool:
         """

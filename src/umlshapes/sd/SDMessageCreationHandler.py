@@ -10,6 +10,8 @@ from wx import ClientDC
 
 from umlmodel.SDMessage import SDMessage
 
+from umlshapes.commands.CreateSDMessageCommand import CreateSDMessageCommand
+
 from umlshapes.frames.SequenceDiagramFrame import SequenceDiagramFrame
 
 from umlshapes.preferences.Defaults import DEFAULT_LOST_FOUND_MESSAGE_LENGTH
@@ -18,7 +20,6 @@ from umlshapes.pubsubengine.UmlMessageType import UmlMessageType
 from umlshapes.pubsubengine.IUmlPubSubEngine import IUmlPubSubEngine
 
 from umlshapes.sd.eventhandlers.UmlSDLifeLineEventHandler import LifeLineClickDetails
-from umlshapes.sd.eventhandlers.UmlSDMessageEventHandler import UmlSDMessageEventHandler
 
 from umlshapes.sd.SDLayoutEngine import SDLayoutEngine
 from umlshapes.sd.SDMessageType import SDMessageType
@@ -328,17 +329,13 @@ class SDMessageCreationHandler:
             self._sequenceDiagramFrame.PrepareDC(dc)
             umlSDMessage.updateMessageLabelPosition(dc=dc)
 
-        umlSDMessage.Show(True)
-        self._sequenceDiagramFrame.umlDiagram.AddShape(umlSDMessage)
-        self._sequenceDiagramFrame.refresh()
-
-        eventHandler: UmlSDMessageEventHandler = UmlSDMessageEventHandler(
+        command: CreateSDMessageCommand = CreateSDMessageCommand(
+            umlFrame=self._sequenceDiagramFrame,
             umlSDMessage=umlSDMessage,
-            previousEventHandler=umlSDMessage.GetEventHandler()
+            umlPubSubEngine=self._umlPubSubEngine,
+            fromLifeLine=startLifeLine
         )
-        eventHandler.umlPubSubEngine = self._umlPubSubEngine
-        umlSDMessage.SetEventHandler(eventHandler)
-        self._sequenceDiagramFrame.moveShapeToFront(umlSDMessage)
+        self._sequenceDiagramFrame.commandProcessor.Submit(command=command, storeIt=True)
 
         return umlSDMessage
 
@@ -420,6 +417,7 @@ class SDMessageCreationHandler:
         umlSDMessage.fromY = snappedToY
         umlSDMessage.toY   = snappedToY
 
+        createdExecution: Optional[UmlSDExecution] = None
         if self._preferences.autoGenerateExecutions:
             execution: UmlSDExecution = UmlSDExecution(
                 lifeLine=destLifeLine,
@@ -428,6 +426,7 @@ class SDMessageCreationHandler:
             )
             destLifeLine.addExecution(execution=execution)
             umlSDMessage.execution = execution
+            createdExecution = execution
 
             if actualSourceX <= destLifeLine.GetX():
                 endX = execution.GetX() - (execution.GetWidth() / 2.0)
@@ -446,17 +445,14 @@ class SDMessageCreationHandler:
             self._sequenceDiagramFrame.PrepareDC(dc)
             umlSDMessage.updateMessageLabelPosition(dc=dc)
 
-        umlSDMessage.Show(True)
-        self._sequenceDiagramFrame.umlDiagram.AddShape(umlSDMessage)
-        self._sequenceDiagramFrame.refresh()
-
-        eventHandler: UmlSDMessageEventHandler = UmlSDMessageEventHandler(
+        command: CreateSDMessageCommand = CreateSDMessageCommand(
+            umlFrame=self._sequenceDiagramFrame,
             umlSDMessage=umlSDMessage,
-            previousEventHandler=umlSDMessage.GetEventHandler()
+            umlPubSubEngine=self._umlPubSubEngine,
+            toLifeLine=destLifeLine,
+            createdExecution=createdExecution
         )
-        eventHandler.umlPubSubEngine = self._umlPubSubEngine
-        umlSDMessage.SetEventHandler(eventHandler)
-        self._sequenceDiagramFrame.moveShapeToFront(umlSDMessage)
+        self._sequenceDiagramFrame.commandProcessor.Submit(command=command, storeIt=True)
 
         return umlSDMessage
 
@@ -553,6 +549,7 @@ class SDMessageCreationHandler:
         umlSDMessage.fromY = snappedFromY
         umlSDMessage.toY   = snappedToY
 
+        createdExecution: Optional[UmlSDExecution] = None
         if self._preferences.autoGenerateExecutions and self._messageType != SDMessageType.RETURN:
             executionDuration: int
             if isReflexiveMessage:
@@ -567,6 +564,7 @@ class SDMessageCreationHandler:
             )
             destLifeLine.addExecution(execution=execution)
             umlSDMessage.execution = execution
+            createdExecution = execution
 
         fromExecution: Optional[UmlSDExecution] = startLifeLine.getExecutionAtY(y=snappedFromY)
         toExecution:   Optional[UmlSDExecution] = destLifeLine.getExecutionAtY(y=snappedToY)
@@ -610,20 +608,17 @@ class SDMessageCreationHandler:
             self._sequenceDiagramFrame.PrepareDC(dc)
             umlSDMessage.updateMessageLabelPosition(dc=dc)
 
-        umlSDMessage.Show(True)
-        self._sequenceDiagramFrame.umlDiagram.AddShape(umlSDMessage)
-        self._sequenceDiagramFrame.refresh()
-
         self._reset()
 
-        eventHandler: UmlSDMessageEventHandler = UmlSDMessageEventHandler(
+        command: CreateSDMessageCommand = CreateSDMessageCommand(
+            umlFrame=self._sequenceDiagramFrame,
             umlSDMessage=umlSDMessage,
-            previousEventHandler=umlSDMessage.GetEventHandler()
+            umlPubSubEngine=self._umlPubSubEngine,
+            fromLifeLine=startLifeLine,
+            toLifeLine=destLifeLine,
+            createdExecution=createdExecution
         )
-        eventHandler.umlPubSubEngine = self._umlPubSubEngine
-        umlSDMessage.SetEventHandler(eventHandler)
-
-        self._sequenceDiagramFrame.moveShapeToFront(umlSDMessage)
+        self._sequenceDiagramFrame.commandProcessor.Submit(command=command, storeIt=True)
 
     def _reset(self):
         self._startDetails = NO_START_DETAILS
