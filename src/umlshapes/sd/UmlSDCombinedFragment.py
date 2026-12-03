@@ -144,6 +144,14 @@ class UmlSDCombinedFragment(ControlPointMixin, IdentifierMixin, RectangleShape, 
                 eventHandler.umlPubSubEngine = frame.umlPubSubEngine
                 self.SetEventHandler(eventHandler)
 
+    @property
+    def x(self) -> float:
+        return self.GetX()
+
+    @property
+    def y(self) -> float:
+        return self.GetY()
+
     def setPosition(self, x: float, y: float):
         """
         Set horizontal and vertical center coordinates.

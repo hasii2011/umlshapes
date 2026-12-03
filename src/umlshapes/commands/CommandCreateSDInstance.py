@@ -100,6 +100,7 @@ class CommandCreateSDInstance(BaseSDCommand):
         umlSDInstance.SetEventHandler(eventHandler)
 
         self._umlFrame.refresh()
+        self._umlFrame.frameModified = True
         self.logger.info(f'Created SDInstance {umlSDInstance.id} at ({self._umlPosition.x}, {instanceY})')
         return True
 
@@ -111,5 +112,6 @@ class CommandCreateSDInstance(BaseSDCommand):
             self._umlFrame.umlDiagram.RemoveShape(self._umlSDInstance)
             self._umlSDInstance.Show(False)
             self._umlFrame.refresh()
+            self._umlFrame.frameModified = True
             self.logger.info(f'Undo created SDInstance {self._umlSDInstance.id}')
         return True

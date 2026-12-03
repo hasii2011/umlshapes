@@ -84,6 +84,7 @@ class CreateSDMessageCommand(BaseSDCommand):
 
         self._umlFrame.moveShapeToFront(self._umlSDMessage)
         self._umlFrame.refresh()
+        self._umlFrame.frameModified = True
         self.logger.info(f'Created SDMessage {self._umlSDMessage.sdMessage.message}')
         return True
 
@@ -117,5 +118,6 @@ class CreateSDMessageCommand(BaseSDCommand):
             self._createdExecution.lifeLine.removeExecution(execution=self._createdExecution)
 
         self._umlFrame.refresh()
+        self._umlFrame.frameModified = True
         self.logger.info(f'Undo created SDMessage {self._umlSDMessage.sdMessage.message}')
         return True

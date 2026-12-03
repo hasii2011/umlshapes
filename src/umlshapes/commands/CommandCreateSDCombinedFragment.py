@@ -88,6 +88,7 @@ class CommandCreateSDCombinedFragment(BaseSDCommand):
         fragment.Show(True)
         self._positionBehindLifelines(fragment=fragment)
         self._umlFrame.refresh()
+        self._umlFrame.frameModified = True
 
         self.logger.info(f'Placed {fragment} on frame {self._umlFrame.id}')
         return True
@@ -101,6 +102,7 @@ class CommandCreateSDCombinedFragment(BaseSDCommand):
             self._umlFrame.umlDiagram.RemoveShape(self._fragment)
             self._fragment.Show(False)
             self._umlFrame.refresh()
+            self._umlFrame.frameModified = True
             self.logger.info(f'Undo created {self._fragment}')
         return True
 

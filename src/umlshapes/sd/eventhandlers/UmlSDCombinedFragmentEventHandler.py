@@ -1,7 +1,7 @@
 
+from typing import Tuple
 from typing import Optional
 from typing import TYPE_CHECKING
-from typing import cast
 
 from logging import Logger
 from logging import getLogger
@@ -71,10 +71,10 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
         self._initialFragmentY: Optional[float] = None
 
         self._activeHandleIndex: Optional[int]   = None
-        self._initialLeft:       Optional[float] = None
-        self._initialRight:      Optional[float] = None
-        self._initialTop:        Optional[float] = None
-        self._initialBottom:     Optional[float] = None
+        self._initialLeft:       float           = 0.0
+        self._initialRight:      float           = 0.0
+        self._initialTop:        float           = 0.0
+        self._initialBottom:     float           = 0.0
 
     def OnLeftClick(self, x: int, y: int, keys: int = 0, attachment: int = 0):
         """
@@ -87,9 +87,8 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
             attachment: Attachment point identifier.
         """
         fragment: UmlSDCombinedFragment = self._umlSDCombinedFragment
-        umlFrame: Optional[UmlFrame] = cast(Optional[UmlFrame], fragment.GetCanvas())
-        if umlFrame is None:
-            return
+        umlFrame: UmlFrame              = fragment.umlFrame
+        assert umlFrame is not None, 'Developer error: UmlSDCombinedFragment must have a umlFrame'
 
         dc: ClientDC = ClientDC(umlFrame)
         umlFrame.PrepareDC(dc)
@@ -159,8 +158,10 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
         fragment: UmlSDCombinedFragment = self._umlSDCombinedFragment
         self._dragStartX = x
         self._dragStartY = y
-        self._initialFragmentX = fragment.GetX()
-        self._initialFragmentY = fragment.GetY()
+        initialFragmentX: float = fragment.x
+        initialFragmentY: float = fragment.y
+        self._initialFragmentX = initialFragmentX
+        self._initialFragmentY = initialFragmentY
 
         umlFrame: UmlFrame = fragment.umlFrame
         if not fragment.Selected():
@@ -179,8 +180,8 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
         self._handleTopLeftShapeDrag(
             umlShape=fragment,
             umlFrame=umlFrame,
-            x=round(self._initialFragmentX),
-            y=round(self._initialFragmentY)
+            x=round(initialFragmentX),
+            y=round(initialFragmentY)
         )
 
     def OnDragLeft(self, draw: bool, x: int, y: int, keys: int = 0, attachment: int = 0):
@@ -287,14 +288,7 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
         else:
             self._activeHandleIndex = None
 
-        fragment: UmlSDCombinedFragment = self._umlSDCombinedFragment
-        halfWidth: float = fragment.GetWidth() / 2.0
-        halfHeight: float = fragment.GetHeight() / 2.0
-
-        self._initialLeft = fragment.GetX() - halfWidth
-        self._initialRight = fragment.GetX() + halfWidth
-        self._initialTop = fragment.GetY() - halfHeight
-        self._initialBottom = fragment.GetY() + halfHeight
+        self._initialLeft, self._initialRight, self._initialTop, self._initialBottom = self._getFragmentBounds()
 
     def OnSizingDragLeft(self, pt: ControlPoint, draw: bool, x: int, y: int, keys: int = 0, attachment: int = 0):
         """
@@ -308,37 +302,30 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
             keys: Modifier keys bitmask.
             attachment: Attachment point identifier.
         """
+        # _activeHandleIndex is None when no sizing drag is active or the handle was not in controlPoints.
         if self._activeHandleIndex is None:
-            return
-        if self._initialLeft is None:
-            return
-        if self._initialRight is None:
-            return
-        if self._initialTop is None:
-            return
-        if self._initialBottom is None:
             return
 
         minWidth: float = float(MIN_FRAGMENT_WIDTH)
         minHeight: float = float(MIN_FRAGMENT_HEIGHT)
 
-        newLeft: float = self._initialLeft
-        newRight: float = self._initialRight
-        newTop: float = self._initialTop
+        newLeft:   float = self._initialLeft
+        newRight:  float = self._initialRight
+        newTop:    float = self._initialTop
         newBottom: float = self._initialBottom
 
-        handleIndex: int = self._activeHandleIndex
+        handleIndex:   int = self._activeHandleIndex
         headerBottomY: int = self._getHeaderBottomY()
 
         if handleIndex == HANDLE_TOP_LEFT or handleIndex == HANDLE_MIDDLE_LEFT or handleIndex == HANDLE_BOTTOM_LEFT:
-            maxLeft: float = self._initialRight - minWidth
+            maxLeft: float = newRight - minWidth
             if float(x) > maxLeft:
                 newLeft = maxLeft
             else:
                 newLeft = float(x)
 
         if handleIndex == HANDLE_TOP_RIGHT or handleIndex == HANDLE_MIDDLE_RIGHT or handleIndex == HANDLE_BOTTOM_RIGHT:
-            minRight: float = self._initialLeft + minWidth
+            minRight: float = newLeft + minWidth
             if float(x) < minRight:
                 newRight = minRight
             else:
@@ -349,7 +336,7 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
                 headerBottomY=headerBottomY,
                 targetY=y
             )
-            maxTop: int = round(self._initialBottom - minHeight)
+            maxTop: int = round(newBottom - minHeight)
             if snappedTop > maxTop:
                 newTop = float(maxTop)
             else:
@@ -359,14 +346,14 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
                 headerBottomY=headerBottomY,
                 targetY=y
             )
-            minBottom: int = round(self._initialTop + minHeight)
+            minBottom: int = round(newTop + minHeight)
             if snappedBottom < minBottom:
                 newBottom = float(minBottom)
             else:
                 newBottom = float(snappedBottom)
 
-        newWidth: float = newRight - newLeft
-        newHeight: float = newBottom - newTop
+        newWidth:   float = newRight - newLeft
+        newHeight:  float = newBottom - newTop
         newCenterX: float = (newLeft + newRight) / 2.0
         newCenterY: float = (newTop + newBottom) / 2.0
 
@@ -375,9 +362,9 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
         fragment.setPosition(newCenterX, newCenterY)
         fragment.ResetControlPoints()
 
-        umlFrame: Optional[UmlFrame] = cast(Optional[UmlFrame], fragment.GetCanvas())
-        if umlFrame is not None:
-            umlFrame.refresh()
+        umlFrame: UmlFrame = fragment.umlFrame
+        assert umlFrame is not None, 'Developer error: UmlSDCombinedFragment must have a umlFrame'
+        umlFrame.refresh()
 
     def OnSizingEndDragLeft(self, pt: ControlPoint, x: int, y: int, keys: int = 0, attachment: int = 0):
         """
@@ -390,25 +377,68 @@ class UmlSDCombinedFragmentEventHandler(UmlBaseEventHandler):
             keys: Modifier keys bitmask.
             attachment: Attachment point identifier.
         """
+
+        leftBefore:   float
+        rightBefore:  float
+        topBefore:    float
+        bottomBefore: float
+        if self._activeHandleIndex is not None:
+            leftBefore   = self._initialLeft
+            rightBefore  = self._initialRight
+            topBefore    = self._initialTop
+            bottomBefore = self._initialBottom
+        else:
+            leftBefore, rightBefore, topBefore, bottomBefore = self._getFragmentBounds()
+
         self.OnSizingDragLeft(pt=pt, draw=False, x=x, y=y, keys=keys, attachment=attachment)
+
+        leftAfter:   float
+        rightAfter:  float
+        topAfter:    float
+        bottomAfter: float
+        leftAfter, rightAfter, topAfter, bottomAfter = self._getFragmentBounds()
+
+        boundsChanged: bool = (
+            leftAfter != leftBefore
+            or rightAfter != rightBefore
+            or topAfter != topBefore
+            or bottomAfter != bottomBefore
+        )
+
         self._activeHandleIndex = None
-        self._initialLeft = None
-        self._initialRight = None
-        self._initialTop = None
-        self._initialBottom = None
+        self._initialLeft       = 0.0
+        self._initialRight      = 0.0
+        self._initialTop        = 0.0
+        self._initialBottom     = 0.0
 
         fragment: UmlSDCombinedFragment = self._umlSDCombinedFragment
-        umlFrame: Optional[UmlFrame] = cast(Optional[UmlFrame], fragment.GetCanvas())
-        if umlFrame is not None:
-            if umlFrame.HasCapture():
-                umlFrame.ReleaseMouse()
+        umlFrame: UmlFrame              = fragment.umlFrame
+        assert umlFrame is not None, 'Developer error: UmlSDCombinedFragment must have a umlFrame'
+        if umlFrame.HasCapture():
+            umlFrame.ReleaseMouse()
+        if boundsChanged:
+            umlFrame.frameModified = True
+
+    def _getFragmentBounds(self) -> Tuple[float, float, float, float]:
+        """
+        Compute the current (left, right, top, bottom) bounds of the combined fragment.
+        """
+        fragment: UmlSDCombinedFragment = self._umlSDCombinedFragment
+        halfWidth:  float = fragment.GetWidth() / 2.0
+        halfHeight: float = fragment.GetHeight() / 2.0
+        return (
+            fragment.GetX() - halfWidth,
+            fragment.GetX() + halfWidth,
+            fragment.GetY() - halfHeight,
+            fragment.GetY() + halfHeight
+        )
 
     def _getHeaderBottomY(self) -> int:
         """
         Determine the baseline header bottom Y from participant lifelines on the canvas.
         Falls back to default startY if no lifelines exist.
         """
-        umlFrame: Optional[UmlFrame] = cast(Optional[UmlFrame], self._umlSDCombinedFragment.GetCanvas())
+        umlFrame: Optional[UmlFrame] = self._umlSDCombinedFragment.umlFrame
         if umlFrame is not None:
             if hasattr(umlFrame, 'getSDInstances'):
                 instances: list['UmlSDInstance'] = getattr(umlFrame, 'getSDInstances')()

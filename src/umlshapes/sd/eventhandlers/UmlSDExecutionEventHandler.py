@@ -1,6 +1,6 @@
+
 from typing import Optional
 from typing import TYPE_CHECKING
-from typing import cast
 
 from logging import Logger
 from logging import getLogger
@@ -67,9 +67,8 @@ class UmlSDExecutionEventHandler(UmlBaseEventHandler):
             attachment: Attachment point identifier.
         """
         execution: UmlSDExecution = self._umlSDExecution
-        umlFrame: Optional[UmlFrame] = cast(Optional[UmlFrame], execution.GetCanvas())
-        if umlFrame is None:
-            return
+        umlFrame:  UmlFrame       = execution.umlFrame
+        assert umlFrame is not None, 'Developer error: UmlSDExecution must have a umlFrame'
 
         dc: ClientDC = ClientDC(umlFrame)
         umlFrame.PrepareDC(dc)
@@ -190,9 +189,9 @@ class UmlSDExecutionEventHandler(UmlBaseEventHandler):
         lifeLine.recalculateNestingLevels()
         lifeLine.recomputeExecutionsGeometry()
 
-        umlFrame: Optional[UmlFrame] = cast(Optional[UmlFrame], self._umlSDExecution.GetCanvas())
-        if umlFrame is not None:
-            umlFrame.refresh()
+        umlFrame: UmlFrame = self._umlSDExecution.umlFrame
+        assert umlFrame is not None, 'Developer error: UmlSDExecution must have a umlFrame'
+        umlFrame.refresh()
 
     def OnSizingEndDragLeft(self, pt: ControlPoint, x: int, y: int, keys: int = 0, attachment: int = 0):
         """
@@ -205,7 +204,21 @@ class UmlSDExecutionEventHandler(UmlBaseEventHandler):
             keys: Modifier keys bitmask.
             attachment: Attachment point identifier.
         """
+        startYBefore: int = self._umlSDExecution.startY
+        if self._initialStartY is not None:
+            startYBefore = self._initialStartY
+
+        endYBefore: int = self._umlSDExecution.endY
+        if self._initialEndY is not None:
+            endYBefore = self._initialEndY
+
         self.OnSizingDragLeft(pt=pt, draw=False, x=x, y=y, keys=keys, attachment=attachment)
+
+        if self._umlSDExecution.startY != startYBefore or self._umlSDExecution.endY != endYBefore:
+            umlFrame: UmlFrame = self._umlSDExecution.umlFrame
+            assert umlFrame is not None, 'Developer error: UmlSDExecution must have a umlFrame'
+            umlFrame.frameModified = True
+
         self._activeHandleIndex = None
         self._initialStartY = None
         self._initialEndY = None
